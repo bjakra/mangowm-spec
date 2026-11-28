@@ -5,13 +5,16 @@
 
 Name:           mangowm
 Version:        0.19.4
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Practical and powerful Wayland compositor built on dwl
 
 # mango: GPL-3.0-or-later; parts derived from dwm/sway (MIT) and tinywl (CC0-1.0)
 License:        GPL-3.0-or-later AND MIT AND CC0-1.0
 URL:            %{forgeurl}
 Source0:        %{forgeurl}/archive/refs/tags/%{version}.tar.gz#/mango-%{version}.tar.gz
+
+# Resize floating windows that outgrow their size hints (clipped polkit dialogs)
+Patch0:         mango-floating-size-hints.patch
 
 BuildRequires:  gcc
 BuildRequires:  meson
@@ -44,7 +47,7 @@ Mango is a lightweight, high-performance tiling Wayland compositor built on
 dwl, using SceneFX for smooth animations, blur, shadows and rounded corners.
 
 %prep
-%autosetup -n mango-%{version}
+%autosetup -p1 -n mango-%{version}
 
 %build
 %meson -Dxwayland=enabled
@@ -69,6 +72,10 @@ dwl, using SceneFX for smooth animations, blur, shadows and rounded corners.
 %{_userunitdir}/mango-session.target
 
 %changelog
+* Sat Nov 28 2026 bjakra <87858321+bjakra@users.noreply.github.com> - 0.19.4-2
+- Resize floating windows that outgrow their size hints (fixes clipped polkit
+  dialogs)
+
 * Sat Nov 28 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.19.4-1
 - Update to 0.19.4
 

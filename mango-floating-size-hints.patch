@@ -1,0 +1,67 @@
+From: bjakra <87858321+bjakra@users.noreply.github.com>
+Subject: [PATCH] fix: resize floating xdg clients that outgrow their size hints
+
+A floating client may change its size on its own, without a configure from
+the compositor. A non-resizable GTK3 dialog that shows a hidden row after it
+was mapped (polkit-mate/polkit-gnome add the password row only once PAM asks
+for it) commits a larger buffer and raises its min/max size. The commit
+handler only re-ran resize() while the client had not adopted the requested
+size, so the geometry stayed at the size from map time and the surface was
+clipped, cutting off the dialog buttons.
+
+Also mark a floating client dirty when its current geometry is outside its
+min/max size. resize() then clamps it through client_set_size_bound(), the
+same clamp this check mirrors, so it fires once per hint change.
+
+--- a/src/manage/client.c
++++ b/src/manage/client.c
+@@ -2473,6 +2473,33 @@
+ 		   state->height != (int32_t)(c->geom.height - 2 * (int32_t)c->bw);
+ }
+ 
++/* A floating client can change its own size without acking a configure, e.g.
++ * a non-resizable GTK dialog that reveals a hidden row after it was mapped
++ * (polkit agents). Its new min/max size then no longer contains the geometry
++ * we gave it and the surface gets clipped to the stale size. Mirror the clamp
++ * of client_set_size_bound(), so resize() fixes it once and cannot loop. */
++static bool client_xdg_floating_size_out_of_hints(Client *c) {
++	struct wlr_xdg_toplevel_state *state = &c->surface.xdg->toplevel->current;
++	int32_t w = c->geom.width - 2 * (int32_t)c->bw;
++	int32_t h = c->geom.height - 2 * (int32_t)c->bw;
++	int32_t cw = w, ch = h;
++
++	if (!c->isfloating || c->no_size_hint || c->isfullscreen ||
++		c->ismaximizescreen)
++		return false;
++
++	if (state->min_width > 0 && cw < state->min_width)
++		cw = state->min_width;
++	if (state->min_height > 0 && ch < state->min_height)
++		ch = state->min_height;
++	if (state->max_width > 0 && cw > state->max_width)
++		cw = state->max_width;
++	if (state->max_height > 0 && ch > state->max_height)
++		ch = state->max_height;
++
++	return cw != w || ch != h;
++}
++
+ void handle_client_commit(struct wl_listener *listener, void *data) {
+ 	Client *c = wl_container_of(listener, c, commit);
+ 	struct wlr_box *new_geo;
+@@ -2533,10 +2560,12 @@
+ 	if (!c->dirty) {
+ 		new_geo = &c->surface.xdg->geometry;
+ 		/* Only re-run resize() while the client has not adopted the size we
+-		 * requested, or when its window geometry origin (what the clip shows)
+-		 * moved. */
++		 * requested, when its window geometry origin (what the clip shows)
++		 * moved, or when a floating client resized itself past its size
++		 * hints. */
+ 		c->dirty = client_xdg_size_pending(c) || new_geo->x != c->xdg_geo_x ||
+-				   new_geo->y != c->xdg_geo_y;
++				   new_geo->y != c->xdg_geo_y ||
++				   client_xdg_floating_size_out_of_hints(c);
+ 	}
+ 
+ 	if (c == server.grab_client || !c->dirty)
