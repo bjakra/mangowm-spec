@@ -4,8 +4,8 @@
 %global forgeurl https://github.com/mangowm/mango
 
 Name:           mangowm
-Version:        0.19.4
-Release:        2%{?dist}
+Version:        0.19.5
+Release:        1%{?dist}
 Summary:        Practical and powerful Wayland compositor built on dwl
 
 # mango: GPL-3.0-or-later; parts derived from dwm/sway (MIT) and tinywl (CC0-1.0)
@@ -72,6 +72,9 @@ dwl, using SceneFX for smooth animations, blur, shadows and rounded corners.
 %{_userunitdir}/mango-session.target
 
 %changelog
+* Sun Nov 29 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.19.5-1
+- Update to 0.19.5
+
 * Sat Nov 28 2026 bjakra <87858321+bjakra@users.noreply.github.com> - 0.19.4-2
 - Resize floating windows that outgrow their size hints (fixes clipped polkit
   dialogs)
