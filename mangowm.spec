@@ -4,7 +4,7 @@
 %global forgeurl https://github.com/mangowm/mango
 
 Name:           mangowm
-Version:        0.19.16
+Version:        0.19.17
 Release:        1%{?dist}
 Summary:        Practical and powerful Wayland compositor built on dwl
 
@@ -72,6 +72,9 @@ dwl, using SceneFX for smooth animations, blur, shadows and rounded corners.
 %{_userunitdir}/mango-session.target
 
 %changelog
+* Thu Dec 17 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.19.17-1
+- Update to 0.19.17
+
 * Wed Dec 16 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.19.16-1
 - Update to 0.19.16
 
